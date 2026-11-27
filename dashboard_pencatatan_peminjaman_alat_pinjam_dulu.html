@@ -1,0 +1,1439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b4a4a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="PINJAM DULU">
+    <title>PINJAM DULU - Dashboard Pencatatan Peminjaman Alat</title>
+
+    <!-- SVG Logo PINJAM DULU sebagai Favicon & Apple Touch Icon -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b4a4a'/%3E%3Cpath d='M188 104h112c53 0 92 35 92 86v18c0 51-39 86-92 86h-48v-54h46c22 0 38-14 38-34v-14c0-20-16-34-38-34h-58c-22 0-38 14-38 34v136h-54V190c0-51 39-86 92-86z' fill='%23ffffff'/%3E%3Cpath d='M134 316h44c26 0 46 18 46 42v42h-44c-26 0-46-18-46-42v-42z' fill='%23ffffff'/%3E%3Ctext x='256' y='454' text-anchor='middle' fill='%23ffffff' font-family='Inter, Arial, sans-serif' font-size='44' letter-spacing='2'%3E%3Ctspan font-weight='800'%3EPINJAM %3C/tspan%3E%3Ctspan font-weight='300'%3EDULU%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230b4a4a'/%3E%3Cpath d='M188 104h112c53 0 92 35 92 86v18c0 51-39 86-92 86h-48v-54h46c22 0 38-14 38-34v-14c0-20-16-34-38-34h-58c-22 0-38 14-38 34v136h-54V190c0-51 39-86 92-86z' fill='%23ffffff'/%3E%3Cpath d='M134 316h44c26 0 46 18 46 42v42h-44c-26 0-46-18-46-42v-42z' fill='%23ffffff'/%3E%3Ctext x='256' y='454' text-anchor='middle' fill='%23ffffff' font-family='Inter, Arial, sans-serif' font-size='44' letter-spacing='2'%3E%3Ctspan font-weight='800'%3EPINJAM %3C/tspan%3E%3Ctspan font-weight='300'%3EDULU%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+
+    <!-- Web App Manifest Dinamis (diisi via JavaScript untuk instalasi PWA Desktop) -->
+    <link id="pwa-manifest-link" rel="manifest" href="">
+
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eefafa',
+                            100: '#d5f2f2',
+                            200: '#b0e3e4',
+                            600: '#0d5757',
+                            700: '#0b4a4a',
+                            800: '#093c3c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col overflow-x-hidden">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- Modal Konfirmasi Aksi (Hapus / Reset) -->
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 transform transition-all scale-95 opacity-0" id="confirm-modal-box">
+            <div class="flex items-start gap-3.5 mb-4">
+                <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl shrink-0">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+                    </svg>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900" id="confirm-title">Konfirmasi</h3>
+                    <p class="text-sm text-slate-600 mt-1" id="confirm-message">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+                </div>
+            </div>
+            <div class="flex items-center justify-end gap-2.5 mt-6">
+                <button type="button" id="confirm-cancel-btn"
+                    class="px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors">
+                    Batal
+                </button>
+                <button type="button" id="confirm-ok-btn"
+                    class="px-4 py-2 text-sm font-medium text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-sm transition-colors">
+                    Ya, Lanjutkan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Panduan Install Desktop (jika prompt otomatis belum muncul / mode file lokal) -->
+    <div id="install-guide-modal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4 transition-opacity">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 transform transition-all scale-95 opacity-0" id="install-guide-box">
+            <div class="flex items-center gap-3.5 mb-4">
+                <!-- Logo PINJAM DULU -->
+                <div class="w-14 h-14 rounded-2xl overflow-hidden shadow-sm shrink-0 border border-brand-700/20">
+                    <img src="Artboard 3.png" alt="Logo PINJAM DULU"
+                        onerror="this.onerror=null; this.src=PINJAM_DULU_SVG_DATA_URI;"
+                        class="w-full h-full object-cover">
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-slate-900">Install PINJAM DULU ke Desktop</h3>
+                    <p class="text-xs text-slate-500">Akses cepat dashboard sebagai aplikasi mandiri</p>
+                </div>
+            </div>
+
+            <div class="space-y-3 text-sm text-slate-600 mb-6 bg-brand-50/70 border border-brand-200/70 p-4 rounded-xl">
+                <p class="font-semibold text-brand-800">Cara menambahkan shortcut / aplikasi ke Desktop:</p>
+                <ol class="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-slate-700">
+                    <li>Di <strong>Chrome / Edge</strong>, klik menu <strong>⋮ (Titik tiga)</strong> di pojok kanan atas.</li>
+                    <li>Pilih <strong>Cast, save, and share</strong> &rarr; <strong>Install page as app...</strong> atau <strong>Create shortcut...</strong>.</li>
+                    <li>Beri nama <strong>PINJAM DULU</strong> lalu klik <strong>Install / Create</strong>.</li>
+                </ol>
+                <p class="text-xs text-slate-500 pt-1">
+                    *Catatan: Instalasi otomatis PWA memerlukan akses melalui server lokal/HTTPS (`http://` atau `https://`). Jika dibuka langsung sebagai `file://`, gunakan opsi <em>Create shortcut</em> di browser.
+                </p>
+            </div>
+
+            <div class="flex justify-end">
+                <button type="button" id="close-install-guide-btn"
+                    class="px-5 py-2.5 text-sm font-medium text-white bg-brand-700 hover:bg-brand-800 rounded-xl shadow-sm transition-colors">
+                    Mengerti
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navbar / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+        <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <!-- Icon Logo PINJAM DULU -->
+                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm shrink-0 ring-1 ring-brand-700/20 bg-brand-700">
+                    <img id="app-brand-logo" src="Artboard 3.png" alt="Logo PINJAM DULU"
+                        onerror="this.onerror=null; this.src=PINJAM_DULU_SVG_DATA_URI;"
+                        class="w-full h-full object-cover">
+                </div>
+                <div class="truncate">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-base sm:text-lg font-extrabold text-brand-700 tracking-tight">PINJAM</span>
+                        <span class="text-base sm:text-lg font-light text-slate-700 tracking-tight">DULU</span>
+                    </div>
+                    <p class="text-xs text-slate-500 hidden sm:block truncate">Dashboard Pencatatan Peminjaman Alat</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons di Header -->
+            <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+                <button type="button" id="install-desktop-btn" onclick="triggerInstallDesktop()"
+                    class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 text-xs sm:text-sm font-medium text-white bg-brand-700 hover:bg-brand-800 rounded-xl shadow-sm transition-all"
+                    title="Install aplikasi PINJAM DULU ke Desktop">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/>
+                    </svg>
+                    <span class="hidden md:inline">Install ke Desktop</span>
+                    <span class="md:hidden">Install</span>
+                </button>
+                <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-xl shadow-sm transition-all">
+                    <svg class="w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                    </svg>
+                    <span class="hidden sm:inline">Export CSV</span>
+                    <span class="sm:hidden">CSV</span>
+                </button>
+                <button type="button" onclick="confirmResetData()" class="inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition-all" title="Reset ke data awal atau hapus semua">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+                    </svg>
+                    <span class="hidden sm:inline">Reset Data</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8 overflow-x-hidden">
+
+        <!-- 1. Ringkasan Statistik (Cards) -->
+        <section aria-label="Ringkasan Statistik">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <!-- Card: Total Peminjaman -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Total Peminjaman</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1" id="stat-total">0</p>
+                    </div>
+                    <div class="p-3 bg-brand-50 text-brand-700 rounded-2xl shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card: Sedang Dipinjam -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Sedang Dipinjam</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1" id="stat-dipinjam">0</p>
+                        <p class="text-[11px] text-slate-400 mt-1" id="stat-dipinjam-desc">Termasuk yang terlambat</p>
+                    </div>
+                    <div class="p-3 bg-amber-50 text-amber-600 rounded-2xl shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card: Sudah Dikembalikan -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Sudah Dikembalikan</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1" id="stat-dikembalikan">0</p>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Card: Terlambat -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between hover:shadow-md transition-shadow">
+                    <div>
+                        <p class="text-sm font-medium text-slate-500">Terlambat</p>
+                        <p class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1" id="stat-terlambat">0</p>
+                    </div>
+                    <div class="p-3 bg-rose-50 text-rose-600 rounded-2xl shrink-0">
+                        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grid Layout untuk Form Input & Tabel -->
+        <div class="space-y-6 sm:space-y-8">
+
+            <!-- 2. Form Input Pencatatan Peminjaman Baru -->
+            <section class="bg-white p-5 sm:p-6 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-3">
+                        <div class="p-2.5 bg-brand-700 text-white rounded-xl shadow-sm shrink-0">
+                            <svg class="w-5 h-5" id="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900" id="form-title">Catat Peminjaman Baru</h2>
+                            <p class="text-xs text-slate-500">Isi detail alat, peminjam, dan batas waktu pengembalian</p>
+                        </div>
+                    </div>
+                    <button type="button" id="cancel-edit-btn" onclick="cancelEdit()" class="hidden inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-3 py-2 rounded-xl transition-colors">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                        </svg>
+                        Batal Edit
+                    </button>
+                </div>
+
+                <form id="loan-form" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-4 items-end">
+                    <input type="hidden" id="edit-id" value="">
+
+                    <!-- Input Nama Alat -->
+                    <div class="lg:col-span-4">
+                        <label for="nama-alat" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama Alat <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+                                </svg>
+                            </div>
+                            <input type="text" id="nama-alat" required placeholder="Contoh: Proyektor Epson EB-X400"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Input Nama Peminjam -->
+                    <div class="lg:col-span-4">
+                        <label for="nama-peminjam" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Nama Peminjam <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+                                </svg>
+                            </div>
+                            <input type="text" id="nama-peminjam" required placeholder="Contoh: Budi Santoso (Divisi IT)"
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Input Tanggal Peminjaman -->
+                    <div class="lg:col-span-4">
+                        <label for="tanggal-pinjam" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Tanggal Peminjaman <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/>
+                                </svg>
+                            </div>
+                            <input type="date" id="tanggal-pinjam" required
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Input Waktu Harus Dikembalikan (Tanggal & Jam Batas Pengembalian) -->
+                    <div class="md:col-span-2 lg:col-span-5">
+                        <div class="flex flex-wrap items-center justify-between gap-1 mb-1.5">
+                            <label for="waktu-kembali" class="block text-sm font-semibold text-slate-700">
+                                Waktu Harus Dikembalikan <span class="text-rose-500">*</span>
+                            </label>
+                            <!-- Shortcut cepat set batas waktu -->
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="setQuickDuePreset(0, '17:00')" title="Hari ini pukul 17:00"
+                                    class="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/70 transition-colors">
+                                    Hari ini 17:00
+                                </button>
+                                <button type="button" onclick="setQuickDuePreset(1, '17:00')" title="Besok pukul 17:00"
+                                    class="text-xs font-medium px-2.5 py-0.5 rounded-lg bg-brand-50 hover:bg-brand-100 text-brand-700 border border-brand-200/70 transition-colors">
+                                    +1 Hari
+                                </button>
+                            </div>
+                        </div>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/>
+                                </svg>
+                            </div>
+                            <input type="datetime-local" id="waktu-kembali" required
+                                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Input Status Peminjaman -->
+                    <div class="lg:col-span-4">
+                        <label for="status-pinjam" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                            Status Peminjaman <span class="text-rose-500">*</span>
+                        </label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/>
+                                </svg>
+                            </div>
+                            <select id="status-pinjam" required
+                                class="w-full pl-10 pr-8 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 focus:bg-white transition-all appearance-none">
+                                <option value="Dipinjam">Dipinjam</option>
+                                <option value="Dikembalikan">Dikembalikan</option>
+                                <option value="Terlambat">Terlambat</option>
+                            </select>
+                            <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Submit -->
+                    <div class="lg:col-span-3">
+                        <button type="submit" id="submit-btn"
+                            class="w-full h-[42px] flex items-center justify-center gap-2 px-5 bg-brand-700 hover:bg-brand-800 active:bg-brand-800 text-white font-semibold text-sm rounded-xl shadow-sm hover:shadow transition-all">
+                            <svg class="w-4 h-4 shrink-0" id="submit-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M5 12h14"/><path d="M12 5v14"/>
+                            </svg>
+                            <span id="submit-text">Tambah Data</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 3. Daftar Peminjaman Alat -->
+            <section class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col min-w-0">
+                <!-- Header Daftar Peminjaman dengan Aksen Brand -->
+                <div class="bg-gradient-to-r from-brand-700 to-brand-800 px-5 sm:px-6 py-4 sm:py-5 text-white">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="p-2.5 bg-white/15 rounded-xl backdrop-blur-sm shrink-0">
+                                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">Daftar Peminjaman Alat</h2>
+                                <p class="text-xs sm:text-sm text-brand-100 mt-0.5">Pantau alat yang sedang dipinjam, tenggat pengembalian, dan riwayat inventaris</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-white/15 text-white border border-white/25 self-start sm:self-auto shrink-0" id="table-count-badge">
+                            Menampilkan 0 data
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Bar Filter Tab Cepat & Pencarian Besar -->
+                <div class="p-4 sm:p-6 bg-slate-50/70 border-b border-slate-200 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
+                        <!-- Pill Tab Filter Status Cepat -->
+                        <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter status peminjaman">
+                            <button type="button" onclick="setStatusFilter('Semua')" data-filter-tab="Semua"
+                                class="filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-700 text-white shadow-sm">
+                                <span>Semua</span>
+                                <span id="tab-count-semua" class="px-2 py-0.5 text-xs rounded-full bg-white/20 text-white">0</span>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('Dipinjam')" data-filter-tab="Dipinjam"
+                                class="filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-300 hover:bg-amber-50 hover:border-amber-300">
+                                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                                <span>Sedang Dipinjam</span>
+                                <span id="tab-count-dipinjam" class="px-2 py-0.5 text-xs rounded-full bg-amber-100 text-amber-800">0</span>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('Terlambat')" data-filter-tab="Terlambat"
+                                class="filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-300 hover:bg-rose-50 hover:border-rose-300">
+                                <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+                                <span>Terlambat</span>
+                                <span id="tab-count-terlambat" class="px-2 py-0.5 text-xs rounded-full bg-rose-100 text-rose-800">0</span>
+                            </button>
+                            <button type="button" onclick="setStatusFilter('Dikembalikan')" data-filter-tab="Dikembalikan"
+                                class="filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-300 hover:bg-emerald-50 hover:border-emerald-300">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                                <span>Sudah Dikembalikan</span>
+                                <span id="tab-count-dikembalikan" class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800">0</span>
+                            </button>
+                        </div>
+
+                        <!-- Search Input Besar & Jelas -->
+                        <div class="relative w-full lg:w-80 xl:w-96 shrink-0">
+                            <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                                </svg>
+                            </div>
+                            <input type="text" id="search-input" placeholder="Cari nama alat atau peminjam..."
+                                class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-300 rounded-xl text-sm text-slate-900 placeholder-slate-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-brand-700 focus:border-brand-700 transition-all">
+                            <button type="button" id="clear-search-btn" onclick="clearSearch()" title="Hapus pencarian"
+                                class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tampilan Mobile Card List -->
+                <div id="loan-mobile-list" class="md:hidden divide-y divide-slate-200"></div>
+
+                <!-- Responsive Table Wrapper -->
+                <div class="hidden md:block w-full">
+                    <table class="w-full text-left border-collapse table-fixed">
+                        <thead>
+                            <tr class="bg-slate-100/90 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase tracking-wider">
+                                <th class="py-3.5 px-3 w-12 text-center">No</th>
+                                <th class="py-3.5 px-4 w-[24%]">Nama Alat</th>
+                                <th class="py-3.5 px-4 w-[18%]">Peminjam</th>
+                                <th class="py-3.5 px-4 w-[24%]">Jadwal Pinjam & Batas Kembali</th>
+                                <th class="py-3.5 px-3 w-[15%]">Status</th>
+                                <th class="py-3.5 px-4 w-[19%] text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="loan-table-body" class="divide-y divide-slate-200 text-sm"></tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="empty-state" class="hidden py-14 px-4 text-center">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 mb-3">
+                        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base sm:text-lg font-bold text-slate-900" id="empty-title">Belum ada data peminjaman</h3>
+                    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto" id="empty-desc">
+                        Mulai catat peminjaman alat baru melalui formulir di atas atau ubah kata kunci pencarian Anda.
+                    </p>
+                </div>
+
+                <!-- Footer Tabel -->
+                <div class="px-5 sm:px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+                    <span class="flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-brand-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <line x1="22" x2="2" y1="12" y2="12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/><line x1="6" x2="6.01" y1="16" y2="16"/><line x1="10" x2="10.01" y1="16" y2="16"/>
+                        </svg>
+                        Data tersimpan otomatis di browser (LocalStorage)
+                    </span>
+                    <button type="button" onclick="confirmDeleteAll()" class="text-rose-600 hover:text-rose-700 font-semibold hover:underline">
+                        Hapus Semua Data
+                    </button>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+        <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <div class="flex items-center gap-2">
+                <span class="font-bold text-brand-700">PINJAM DULU</span>
+                <span>&copy; 2026 — Dashboard Pencatatan Peminjaman Alat.</span>
+            </div>
+            <span>Dapat diinstal sebagai shortcut / aplikasi desktop</span>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Koleksi Ikon SVG Inline (Mandiri 100% - Tidak bergantung pada CDN eksternal sehingga tidak pernah hilang)
+        const SVG_ICONS = {
+            wrench: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+            user: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`,
+            calendar: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>`,
+            alarmClock: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>`,
+            alertCircle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>`,
+            checkCircle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+            check: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`,
+            pencil: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>`,
+            trash: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>`,
+            info: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>`
+        };
+
+        // Data URI SVG Logo PINJAM DULU
+        const PINJAM_DULU_SVG_DATA_URI = "data:image/svg+xml," + encodeURIComponent(`
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+                <rect width="512" height="512" rx="96" fill="#0b4a4a"/>
+                <path d="M188 104h112c53 0 92 35 92 86v18c0 51-39 86-92 86h-48v-54h46c22 0 38-14 38-34v-14c0-20-16-34-38-34h-58c-22 0-38 14-38 34v136h-54V190c0-51 39-86 92-86z" fill="#ffffff"/>
+                <path d="M134 316h44c26 0 46 18 46 42v42h-44c-26 0-46-18-46-42v-42z" fill="#ffffff"/>
+                <text x="256" y="454" text-anchor="middle" fill="#ffffff" font-family="Inter, Arial, sans-serif" font-size="44" letter-spacing="2">
+                    <tspan font-weight="800">PINJAM </tspan><tspan font-weight="300">DULU</tspan>
+                </text>
+            </svg>
+        `.trim());
+
+        // Pasang Web App Manifest secara dinamis untuk dukungan PWA Desktop
+        function initWebAppManifest() {
+            try {
+                const manifestObj = {
+                    name: "PINJAM DULU - Pencatatan Peminjaman Alat",
+                    short_name: "PINJAM DULU",
+                    description: "Dashboard pencatatan peminjaman alat, status pengembalian, dan ekspor laporan.",
+                    start_url: "./",
+                    display: "standalone",
+                    background_color: "#0b4a4a",
+                    theme_color: "#0b4a4a",
+                    orientation: "any",
+                    icons: [
+                        {
+                            src: PINJAM_DULU_SVG_DATA_URI,
+                            sizes: "192x192",
+                            type: "image/svg+xml",
+                            purpose: "any maskable"
+                        },
+                        {
+                            src: PINJAM_DULU_SVG_DATA_URI,
+                            sizes: "512x512",
+                            type: "image/svg+xml",
+                            purpose: "any maskable"
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById("pwa-manifest-link");
+                if (manifestLink) {
+                    manifestLink.setAttribute("href", manifestUrl);
+                }
+            } catch (err) {
+                console.warn("Gagal menginisialisasi Web App Manifest:", err);
+            }
+        }
+
+        // State instalasi PWA Desktop
+        let deferredInstallPrompt = null;
+
+        window.addEventListener("beforeinstallprompt", (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const installBtn = document.getElementById("install-desktop-btn");
+            if (installBtn) {
+                installBtn.classList.add("ring-2", "ring-brand-200");
+            }
+        });
+
+        window.addEventListener("appinstalled", () => {
+            deferredInstallPrompt = null;
+            showToast("PINJAM DULU berhasil diinstal ke Desktop!", "success");
+        });
+
+        // Memicu prompt install atau membuka modal panduan
+        async function triggerInstallDesktop() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                const choiceResult = await deferredInstallPrompt.userChoice;
+                if (choiceResult.outcome === "accepted") {
+                    showToast("Menginstal PINJAM DULU ke Desktop...", "success");
+                } else {
+                    showToast("Instalasi dibatalkan.", "info");
+                }
+                deferredInstallPrompt = null;
+            } else {
+                openInstallGuideModal();
+            }
+        }
+
+        function openInstallGuideModal() {
+            const modal = document.getElementById("install-guide-modal");
+            const box = document.getElementById("install-guide-box");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            setTimeout(() => {
+                box.classList.remove("scale-95", "opacity-0");
+                box.classList.add("scale-100", "opacity-100");
+            }, 10);
+        }
+
+        function closeInstallGuideModal() {
+            const modal = document.getElementById("install-guide-modal");
+            const box = document.getElementById("install-guide-box");
+            box.classList.remove("scale-100", "opacity-100");
+            box.classList.add("scale-95", "opacity-0");
+            setTimeout(() => {
+                modal.classList.add("hidden");
+                modal.classList.remove("flex");
+            }, 150);
+        }
+
+        // Kunci penyimpanan localStorage
+        const STORAGE_KEY = 'inventarisku_peminjaman_v1';
+
+        // Helper untuk mendapatkan tanggal hari ini format YYYY-MM-DD (waktu lokal)
+        function getTodayISO() {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Helper untuk mendapatkan tanggal relatif (misal -2 hari atau +1 hari) format YYYY-MM-DD
+        function getRelativeDateISO(daysOffset) {
+            const date = new Date();
+            date.setDate(date.getDate() + daysOffset);
+            const yyyy = date.getFullYear();
+            const mm = String(date.getMonth() + 1).padStart(2, '0');
+            const dd = String(date.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        // Helper untuk mendapatkan string datetime-local relatif (YYYY-MM-DDTHH:mm)
+        function getRelativeDateTimeISO(daysOffset, timeStr = '17:00') {
+            return `${getRelativeDateISO(daysOffset)}T${timeStr}`;
+        }
+
+        // Data Contoh Awal (Dummy Data) dengan waktu harus dikembalikan yang realistis
+        const DEFAULT_DUMMY_DATA = [
+            {
+                id: 'item-1',
+                namaAlat: 'Kamera DSLR Canon EOS 80D',
+                namaPeminjam: 'Andi Pratama (Tim Kreatif)',
+                tanggalPinjam: getTodayISO(),
+                waktuKembali: getRelativeDateTimeISO(1, '17:00'),
+                status: 'Dipinjam'
+            },
+            {
+                id: 'item-2',
+                namaAlat: 'Proyektor Epson EB-X400',
+                namaPeminjam: 'Siti Rahmawati (HRD)',
+                tanggalPinjam: getRelativeDateISO(-1),
+                waktuKembali: getRelativeDateTimeISO(0, '16:00'),
+                status: 'Dikembalikan'
+            },
+            {
+                id: 'item-3',
+                namaAlat: 'Bor Listrik Bosch GSB 550',
+                namaPeminjam: 'Dedi Kurniawan (Teknisi)',
+                tanggalPinjam: getRelativeDateISO(-5),
+                waktuKembali: getRelativeDateTimeISO(-2, '17:00'),
+                status: 'Terlambat'
+            },
+            {
+                id: 'item-4',
+                namaAlat: 'Microphone Wireless Sennheiser',
+                namaPeminjam: 'Rina Melati (Event)',
+                tanggalPinjam: getTodayISO(),
+                waktuKembali: getRelativeDateTimeISO(0, '18:00'),
+                status: 'Dipinjam'
+            },
+            {
+                id: 'item-5',
+                namaAlat: 'Tangga Lipat Aluminium 3 Meter',
+                namaPeminjam: 'Bambang Susilo (Umum)',
+                tanggalPinjam: getRelativeDateISO(-3),
+                waktuKembali: getRelativeDateTimeISO(-1, '15:00'),
+                status: 'Dikembalikan'
+            }
+        ];
+
+        // State Aplikasi
+        let loanData = [];
+        let searchQuery = '';
+        let statusFilter = 'Semua';
+        let confirmCallback = null;
+
+        // Referensi Elemen DOM
+        const loanForm = document.getElementById('loan-form');
+        const editIdInput = document.getElementById('edit-id');
+        const namaAlatInput = document.getElementById('nama-alat');
+        const namaPeminjamInput = document.getElementById('nama-peminjam');
+        const tanggalPinjamInput = document.getElementById('tanggal-pinjam');
+        const waktuKembaliInput = document.getElementById('waktu-kembali');
+        const statusPinjamInput = document.getElementById('status-pinjam');
+
+        const formTitle = document.getElementById('form-title');
+        const submitText = document.getElementById('submit-text');
+        const submitBtn = document.getElementById('submit-btn');
+        const cancelEditBtn = document.getElementById('cancel-edit-btn');
+
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search-btn');
+        const tableBody = document.getElementById('loan-table-body');
+        const mobileList = document.getElementById('loan-mobile-list');
+        const emptyState = document.getElementById('empty-state');
+        const tableCountBadge = document.getElementById('table-count-badge');
+
+        // Inisialisasi Aplikasi saat DOM siap
+        document.addEventListener('DOMContentLoaded', () => {
+            initWebAppManifest();
+            loadData();
+            checkOverdueLoans(false);
+            tanggalPinjamInput.value = getTodayISO();
+            waktuKembaliInput.value = getRelativeDateTimeISO(1, '17:00');
+            renderAll();
+            setupEventListeners();
+
+            // Periksa keterlambatan secara berkala setiap 60 detik saat halaman terbuka
+            setInterval(() => {
+                if (checkOverdueLoans(true)) {
+                    renderAll();
+                }
+            }, 60000);
+        });
+
+        // Set preset cepat waktu pengembalian pada form
+        function setQuickDuePreset(daysOffset, timeStr) {
+            const baseDateStr = tanggalPinjamInput.value || getTodayISO();
+            const parts = baseDateStr.split('-');
+            if (parts.length === 3) {
+                const date = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+                date.setDate(date.getDate() + daysOffset);
+                const yyyy = date.getFullYear();
+                const mm = String(date.getMonth() + 1).padStart(2, '0');
+                const dd = String(date.getDate()).padStart(2, '0');
+                waktuKembaliInput.value = `${yyyy}-${mm}-${dd}T${timeStr}`;
+            } else {
+                waktuKembaliInput.value = getRelativeDateTimeISO(daysOffset, timeStr);
+            }
+        }
+
+        // Cek apakah suatu waktuKembali sudah melewati waktu saat ini
+        function isPastDue(waktuKembaliStr) {
+            if (!waktuKembaliStr) return false;
+            const dueDate = new Date(waktuKembaliStr);
+            if (isNaN(dueDate.getTime())) return false;
+            return new Date() > dueDate;
+        }
+
+        // Pengecekan otomatis: jika status 'Dipinjam' namun sudah lewat waktuKembali -> ubah jadi 'Terlambat'
+        function checkOverdueLoans(notify = false) {
+            let updatedCount = 0;
+            loanData = loanData.map(item => {
+                if (item.status === 'Dipinjam' && isPastDue(item.waktuKembali)) {
+                    updatedCount++;
+                    return { ...item, status: 'Terlambat' };
+                }
+                return item;
+            });
+
+            if (updatedCount > 0) {
+                saveData();
+                if (notify) {
+                    showToast(`${updatedCount} peminjaman melewati batas waktu dan ditandai Terlambat.`, 'error');
+                }
+                return true;
+            }
+            return false;
+        }
+
+        // Muat data dari localStorage atau gunakan dummy data jika pertama kali
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved === null) {
+                    loanData = [...DEFAULT_DUMMY_DATA];
+                    saveData();
+                } else {
+                    const parsed = JSON.parse(saved);
+                    // Migrasi aman jika ada data lama dari versi sebelumnya yang belum punya properti waktuKembali
+                    loanData = Array.isArray(parsed) ? parsed.map(item => ({
+                        ...item,
+                        waktuKembali: item.waktuKembali || (item.tanggalPinjam ? `${item.tanggalPinjam}T17:00` : getRelativeDateTimeISO(1, '17:00'))
+                    })) : [...DEFAULT_DUMMY_DATA];
+                }
+            } catch (error) {
+                console.error('Gagal memuat data dari localStorage:', error);
+                loanData = [...DEFAULT_DUMMY_DATA];
+            }
+        }
+
+        // Simpan data ke localStorage
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(loanData));
+            } catch (error) {
+                console.error('Gagal menyimpan data ke localStorage:', error);
+                showToast('Gagal menyimpan data ke penyimpanan lokal!', 'error');
+            }
+        }
+
+        // Pasang Event Listeners
+        function setupEventListeners() {
+            // Submit Form (Tambah atau Update)
+            loanForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                handleFormSubmit();
+            });
+
+            // Jika tanggal pinjam diubah saat tambah data baru, sesuaikan default waktu kembali (+1 hari pukul 17:00)
+            tanggalPinjamInput.addEventListener('change', () => {
+                if (!editIdInput.value && tanggalPinjamInput.value) {
+                    setQuickDuePreset(1, '17:00');
+                }
+            });
+
+            // Pencarian Real-time
+            searchInput.addEventListener('input', (e) => {
+                searchQuery = e.target.value.trim().toLowerCase();
+                clearSearchBtn.classList.toggle('hidden', searchQuery === '');
+                renderTable();
+            });
+
+            // Modal Konfirmasi Listeners
+            document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirmModal);
+            document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+                if (typeof confirmCallback === 'function') {
+                    confirmCallback();
+                }
+                closeConfirmModal();
+            });
+
+            // Modal Panduan Install Listener
+            document.getElementById('close-install-guide-btn').addEventListener('click', closeInstallGuideModal);
+        }
+
+        // Proses Tambah atau Edit Data
+        function handleFormSubmit() {
+            const namaAlat = namaAlatInput.value.trim();
+            const namaPeminjam = namaPeminjamInput.value.trim();
+            const tanggalPinjam = tanggalPinjamInput.value;
+            const waktuKembali = waktuKembaliInput.value;
+            let status = statusPinjamInput.value;
+            const editId = editIdInput.value;
+
+            if (!namaAlat || !namaPeminjam || !tanggalPinjam || !waktuKembali) {
+                showToast('Harap lengkapi semua kolom yang wajib diisi!', 'error');
+                return;
+            }
+
+            // Jika status diisi 'Dipinjam' tetapi waktu kembali sudah lewat, otomatis set ke 'Terlambat'
+            if (status === 'Dipinjam' && isPastDue(waktuKembali)) {
+                status = 'Terlambat';
+            }
+
+            if (editId) {
+                // Mode Edit Data
+                const index = loanData.findIndex(item => item.id === editId);
+                if (index !== -1) {
+                    loanData[index] = {
+                        ...loanData[index],
+                        namaAlat,
+                        namaPeminjam,
+                        tanggalPinjam,
+                        waktuKembali,
+                        status
+                    };
+                    showToast('Data peminjaman berhasil diperbarui!', 'success');
+                }
+                cancelEdit();
+            } else {
+                // Mode Tambah Data Baru
+                const newItem = {
+                    id: 'item-' + Date.now(),
+                    namaAlat,
+                    namaPeminjam,
+                    tanggalPinjam,
+                    waktuKembali,
+                    status
+                };
+                loanData.unshift(newItem);
+                showToast('Peminjaman baru berhasil dicatat!', 'success');
+                resetForm();
+            }
+
+            saveData();
+            renderAll();
+        }
+
+        // Reset Form ke kondisi default
+        function resetForm() {
+            loanForm.reset();
+            editIdInput.value = '';
+            tanggalPinjamInput.value = getTodayISO();
+            waktuKembaliInput.value = getRelativeDateTimeISO(1, '17:00');
+            statusPinjamInput.value = 'Dipinjam';
+        }
+
+        // Masuk ke Mode Edit
+        function startEdit(id) {
+            const item = loanData.find(d => d.id === id);
+            if (!item) return;
+
+            editIdInput.value = item.id;
+            namaAlatInput.value = item.namaAlat;
+            namaPeminjamInput.value = item.namaPeminjam;
+            tanggalPinjamInput.value = item.tanggalPinjam;
+            waktuKembaliInput.value = item.waktuKembali || getRelativeDateTimeISO(1, '17:00');
+            statusPinjamInput.value = item.status;
+
+            // Ubah tampilan form menjadi mode edit
+            formTitle.textContent = 'Edit Data Peminjaman';
+            submitText.textContent = 'Simpan Perubahan';
+            submitBtn.classList.remove('bg-brand-700', 'hover:bg-brand-800');
+            submitBtn.classList.add('bg-amber-600', 'hover:bg-amber-700');
+            cancelEditBtn.classList.remove('hidden');
+
+            // Scroll halus ke form pada layar mobile/tablet bertumpuk
+            if (window.innerWidth < 1280) {
+                loanForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            namaAlatInput.focus();
+        }
+
+        // Batal Mode Edit
+        function cancelEdit() {
+            resetForm();
+            formTitle.textContent = 'Catat Peminjaman Baru';
+            submitText.textContent = 'Tambah Data';
+            submitBtn.classList.remove('bg-amber-600', 'hover:bg-amber-700');
+            submitBtn.classList.add('bg-brand-700', 'hover:bg-brand-800');
+            cancelEditBtn.classList.add('hidden');
+        }
+
+        // Ubah Status Langsung dari Tabel (Dropdown atau Tombol Cepat)
+        function changeStatus(id, newStatus) {
+            const index = loanData.findIndex(item => item.id === id);
+            if (index !== -1) {
+                loanData[index].status = newStatus;
+                saveData();
+                renderAll();
+                showToast(`Status diubah menjadi "${newStatus}"`, 'info');
+            }
+        }
+
+        // Hapus Satu Data dengan Konfirmasi
+        function confirmDeleteItem(id) {
+            const item = loanData.find(d => d.id === id);
+            if (!item) return;
+
+            openConfirmModal(
+                'Hapus Data Peminjaman?',
+                `Anda akan menghapus catatan peminjaman "${item.namaAlat}" oleh ${item.namaPeminjam}. Tindakan ini tidak dapat dibatalkan.`,
+                () => {
+                    loanData = loanData.filter(d => d.id !== id);
+                    if (editIdInput.value === id) cancelEdit();
+                    saveData();
+                    renderAll();
+                    showToast('Data berhasil dihapus.', 'info');
+                }
+            );
+        }
+
+        // Set Filter Status via Pill Tab Cepat
+        function setStatusFilter(newFilter) {
+            statusFilter = newFilter;
+            updateFilterTabStyles();
+            renderTable();
+        }
+
+        // Perbarui tampilan aktif pada tombol tab filter status
+        function updateFilterTabStyles() {
+            const tabButtons = document.querySelectorAll('.filter-tab-btn');
+            tabButtons.forEach(btn => {
+                const tabVal = btn.getAttribute('data-filter-tab');
+                const isActive = tabVal === statusFilter;
+                if (isActive) {
+                    btn.className = 'filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-brand-700 text-white shadow-sm';
+                } else {
+                    btn.className = 'filter-tab-btn inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-white text-slate-700 border border-slate-300 hover:bg-slate-100';
+                }
+            });
+        }
+
+        // Reset Data ke Dummy Awal
+        function confirmResetData() {
+            openConfirmModal(
+                'Reset ke Data Contoh?',
+                'Semua data saat ini akan diganti dengan data contoh bawaan aplikasi. Lanjutkan?',
+                () => {
+                    loanData = [...DEFAULT_DUMMY_DATA];
+                    checkOverdueLoans(false);
+                    cancelEdit();
+                    clearSearch();
+                    setStatusFilter('Semua');
+                    saveData();
+                    renderAll();
+                    showToast('Data berhasil di-reset ke contoh awal.', 'success');
+                }
+            );
+        }
+
+        // Hapus Semua Data (Kosongkan Tabel)
+        function confirmDeleteAll() {
+            if (loanData.length === 0) {
+                showToast('Tabel sudah kosong.', 'info');
+                return;
+            }
+            openConfirmModal(
+                'Hapus Semua Data?',
+                'Semua catatan peminjaman akan dihapus secara permanen dari browser ini. Apakah Anda yakin?',
+                () => {
+                    loanData = [];
+                    cancelEdit();
+                    saveData();
+                    renderAll();
+                    showToast('Semua data telah dihapus.', 'info');
+                }
+            );
+        }
+
+        // Bersihkan Kolom Pencarian
+        function clearSearch() {
+            searchInput.value = '';
+            searchQuery = '';
+            clearSearchBtn.classList.add('hidden');
+            renderTable();
+        }
+
+        // Render Semua Komponen (Statistik & Tabel)
+        function renderAll() {
+            renderStats();
+            renderTable();
+        }
+
+        // Render Ringkasan Statistik & Badge Tab Filter
+        function renderStats() {
+            const total = loanData.length;
+            const terlambat = loanData.filter(d => d.status === 'Terlambat').length;
+            const dipinjam = loanData.filter(d => d.status === 'Dipinjam' || d.status === 'Terlambat').length;
+            const dikembalikan = loanData.filter(d => d.status === 'Dikembalikan').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-dipinjam').textContent = dipinjam;
+            document.getElementById('stat-dikembalikan').textContent = dikembalikan;
+            document.getElementById('stat-terlambat').textContent = terlambat;
+
+            // Update angka badge pada pill tab filter cepat
+            const tabSemua = document.getElementById('tab-count-semua');
+            const tabDipinjam = document.getElementById('tab-count-dipinjam');
+            const tabTerlambat = document.getElementById('tab-count-terlambat');
+            const tabDikembalikan = document.getElementById('tab-count-dikembalikan');
+            if (tabSemua) tabSemua.textContent = total;
+            if (tabDipinjam) tabDipinjam.textContent = dipinjam;
+            if (tabTerlambat) tabTerlambat.textContent = terlambat;
+            if (tabDikembalikan) tabDikembalikan.textContent = dikembalikan;
+
+            const dipinjamDesc = document.getElementById('stat-dipinjam-desc');
+            if (dipinjamDesc) {
+                dipinjamDesc.textContent = terlambat > 0
+                    ? `Termasuk ${terlambat} terlambat`
+                    : 'Semua belum dikembalikan';
+            }
+        }
+
+        // Format Tanggal ke Bahasa Indonesia (contoh: 26 Nov 2026)
+        function formatTanggalIndo(dateStr) {
+            if (!dateStr) return '-';
+            const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const parts = dateStr.split('-');
+            if (parts.length !== 3) return dateStr;
+            const tahun = parts[0];
+            const idxBulan = parseInt(parts[1], 10) - 1;
+            const tanggal = parseInt(parts[2], 10);
+            return `${tanggal} ${bulan[idxBulan] || parts[1]} ${tahun}`;
+        }
+
+        // Format Waktu Harus Dikembalikan (contoh: 28 Nov 2026, 17:00 WIB)
+        function formatWaktuKembaliIndo(dateTimeStr) {
+            if (!dateTimeStr) return '-';
+            const [datePart, timePart] = dateTimeStr.split('T');
+            const formattedDate = formatTanggalIndo(datePart);
+            if (!timePart) return formattedDate;
+            return `${formattedDate}, ${timePart.slice(0, 5)} WIB`;
+        }
+
+        // Escape HTML untuk mencegah XSS
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        // Render Tabel Daftar Peminjaman (Desktop & Mobile)
+        function renderTable() {
+            const filteredData = loanData.filter(item => {
+                const matchSearch = item.namaAlat.toLowerCase().includes(searchQuery) ||
+                                    item.namaPeminjam.toLowerCase().includes(searchQuery);
+                const matchStatus = statusFilter === 'Semua'
+                    ? true
+                    : statusFilter === 'Dipinjam'
+                        ? (item.status === 'Dipinjam' || item.status === 'Terlambat')
+                        : item.status === statusFilter;
+                return matchSearch && matchStatus;
+            });
+
+            tableCountBadge.textContent = `Menampilkan ${filteredData.length} dari ${loanData.length} data`;
+
+            if (filteredData.length === 0) {
+                tableBody.innerHTML = '';
+                if (mobileList) mobileList.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                if (loanData.length > 0) {
+                    document.getElementById('empty-title').textContent = 'Data tidak ditemukan';
+                    document.getElementById('empty-desc').textContent = 'Tidak ada peminjaman yang cocok dengan filter atau kata kunci pencarian Anda.';
+                } else {
+                    document.getElementById('empty-title').textContent = 'Belum ada data peminjaman';
+                    document.getElementById('empty-desc').textContent = 'Mulai catat peminjaman alat baru melalui formulir di atas.';
+                }
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            // 1. Render Tabel Desktop & Tablet (>= md)
+            tableBody.innerHTML = filteredData.map((item, index) => {
+                let badgeClass = '';
+                let dotClass = '';
+                let rowAccentClass = 'hover:bg-slate-50/95';
+                let iconBoxClass = 'bg-brand-50 text-brand-700';
+
+                if (item.status === 'Dipinjam') {
+                    badgeClass = 'bg-amber-100/90 text-amber-900 border-amber-300';
+                    dotClass = 'bg-amber-500';
+                    rowAccentClass = 'border-l-4 border-l-amber-400 hover:bg-amber-50/30';
+                    iconBoxClass = 'bg-amber-50 text-amber-700';
+                } else if (item.status === 'Dikembalikan') {
+                    badgeClass = 'bg-emerald-100/90 text-emerald-900 border-emerald-300';
+                    dotClass = 'bg-emerald-500';
+                    rowAccentClass = 'border-l-4 border-l-emerald-400 hover:bg-emerald-50/20';
+                    iconBoxClass = 'bg-emerald-50 text-emerald-700';
+                } else {
+                    badgeClass = 'bg-rose-100 text-rose-900 border-rose-300';
+                    dotClass = 'bg-rose-600 animate-pulse';
+                    rowAccentClass = 'border-l-4 border-l-rose-500 bg-rose-50/35 hover:bg-rose-50/60';
+                    iconBoxClass = 'bg-rose-100 text-rose-700';
+                }
+
+                const overdue = item.status !== 'Dikembalikan' && isPastDue(item.waktuKembali);
+                const dueTextClass = overdue ? 'text-rose-700 font-bold' : (item.status === 'Dikembalikan' ? 'text-emerald-700 font-medium' : 'text-slate-800 font-semibold');
+                const dueBadgeHtml = overdue
+                    ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-xs font-bold bg-rose-600 text-white shadow-xs">
+                        ${SVG_ICONS.alertCircle('w-3.5 h-3.5 shrink-0')}
+                        <span>Lewat Batas Waktu</span>
+                       </span>`
+                    : (item.status === 'Dikembalikan'
+                        ? `<span class="inline-flex items-center gap-1 mt-1 text-xs font-medium text-emerald-700">
+                            ${SVG_ICONS.checkCircle('w-3.5 h-3.5 shrink-0')}
+                            <span>Sudah Dikembalikan</span>
+                           </span>`
+                        : '');
+
+                const quickReturnBtn = item.status !== 'Dikembalikan'
+                    ? `<button type="button" onclick="changeStatus('${item.id}', 'Dikembalikan')" title="Tandai Sudah Dikembalikan"
+                        class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg shadow-xs transition-colors">
+                        ${SVG_ICONS.check('w-3.5 h-3.5 shrink-0')}
+                        <span>Kembalikan</span>
+                       </button>`
+                    : '';
+
+                return `
+                    <tr class="${rowAccentClass} transition-colors group align-middle">
+                        <td class="py-4 px-3 text-center text-slate-500 font-bold text-sm">${index + 1}</td>
+                        <td class="py-4 px-4 break-words">
+                            <div class="flex items-start gap-2.5">
+                                <div class="p-2 rounded-xl ${iconBoxClass} shrink-0 mt-0.5">
+                                    ${SVG_ICONS.wrench('w-4 h-4')}
+                                </div>
+                                <div class="font-bold text-slate-900 text-[15px] leading-snug">${escapeHTML(item.namaAlat)}</div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 break-words">
+                            <div class="flex items-center gap-2 text-slate-800 font-medium text-sm">
+                                <span class="text-slate-400 shrink-0">${SVG_ICONS.user('w-4 h-4')}</span>
+                                <span class="leading-snug">${escapeHTML(item.namaPeminjam)}</span>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 break-words">
+                            <div class="space-y-1.5 text-xs sm:text-[13px]">
+                                <div class="flex items-center gap-1.5 text-slate-600">
+                                    <span class="text-slate-400 shrink-0">${SVG_ICONS.calendar('w-3.5 h-3.5')}</span>
+                                    <span class="text-slate-500">Pinjam:</span>
+                                    <span class="font-medium text-slate-800">${formatTanggalIndo(item.tanggalPinjam)}</span>
+                                </div>
+                                <div class="flex items-start gap-1.5">
+                                    <span class="${overdue ? 'text-rose-600' : 'text-brand-700'} shrink-0 mt-0.5">${SVG_ICONS.alarmClock('w-3.5 h-3.5')}</span>
+                                    <div>
+                                        <span class="text-slate-500">Batas: </span>
+                                        <span class="${dueTextClass}">${formatWaktuKembaliIndo(item.waktuKembali)}</span>
+                                        <div>${dueBadgeHtml}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-3">
+                            <div class="inline-flex items-center gap-1.5 max-w-full px-3 py-1.5 rounded-xl text-xs sm:text-[13px] font-bold border shadow-2xs ${badgeClass}">
+                                <span class="w-2 h-2 rounded-full shrink-0 ${dotClass}"></span>
+                                <select onchange="changeStatus('${item.id}', this.value)" aria-label="Ubah status"
+                                    class="bg-transparent font-bold focus:outline-none cursor-pointer w-full min-w-0">
+                                    <option value="Dipinjam" class="text-slate-900 bg-white font-medium" ${item.status === 'Dipinjam' ? 'selected' : ''}>Dipinjam</option>
+                                    <option value="Dikembalikan" class="text-slate-900 bg-white font-medium" ${item.status === 'Dikembalikan' ? 'selected' : ''}>Dikembalikan</option>
+                                    <option value="Terlambat" class="text-slate-900 bg-white font-medium" ${item.status === 'Terlambat' ? 'selected' : ''}>Terlambat</option>
+                                </select>
+                            </div>
+                        </td>
+                        <td class="py-4 px-4 text-right">
+                            <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
+                                ${quickReturnBtn}
+                                <button type="button" onclick="startEdit('${item.id}')" title="Edit Data"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 rounded-lg transition-colors">
+                                    ${SVG_ICONS.pencil('w-3.5 h-3.5 shrink-0')}
+                                    <span>Edit</span>
+                                </button>
+                                <button type="button" onclick="confirmDeleteItem('${item.id}')" title="Hapus Data"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
+                                    ${SVG_ICONS.trash('w-3.5 h-3.5 shrink-0')}
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            // 2. Render Card List Responsif untuk Mobile (< md)
+            if (mobileList) {
+                mobileList.innerHTML = filteredData.map((item, index) => {
+                    let badgeClass = '';
+                    let dotClass = '';
+                    let cardBorderClass = 'border-l-4 border-l-amber-400';
+                    if (item.status === 'Dipinjam') {
+                        badgeClass = 'bg-amber-100 text-amber-900 border-amber-300';
+                        dotClass = 'bg-amber-500';
+                        cardBorderClass = 'border-l-4 border-l-amber-400';
+                    } else if (item.status === 'Dikembalikan') {
+                        badgeClass = 'bg-emerald-100 text-emerald-900 border-emerald-300';
+                        dotClass = 'bg-emerald-500';
+                        cardBorderClass = 'border-l-4 border-l-emerald-400';
+                    } else {
+                        badgeClass = 'bg-rose-100 text-rose-900 border-rose-300';
+                        dotClass = 'bg-rose-600 animate-pulse';
+                        cardBorderClass = 'border-l-4 border-l-rose-500 bg-rose-50/35';
+                    }
+
+                    const overdue = item.status !== 'Dikembalikan' && isPastDue(item.waktuKembali);
+                    const dueTextClass = overdue ? 'text-rose-700 font-bold' : 'text-slate-800 font-semibold';
+                    const dueBadgeHtml = overdue
+                        ? `<span class="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-600 text-white">
+                            ${SVG_ICONS.alertCircle('w-3 h-3 shrink-0')}
+                            Lewat Batas Waktu
+                           </span>`
+                        : '';
+
+                    const quickReturnMobileBtn = item.status !== 'Dikembalikan'
+                        ? `<button type="button" onclick="changeStatus('${item.id}', 'Dikembalikan')"
+                            class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors">
+                            ${SVG_ICONS.check('w-3.5 h-3.5 shrink-0')}
+                            <span>Kembalikan</span>
+                           </button>`
+                        : '';
+
+                    return `
+                        <div class="p-4 space-y-3 ${cardBorderClass} transition-colors">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex items-center gap-2">
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-xs font-bold text-slate-600">#${index + 1}</span>
+                                        <h3 class="font-bold text-slate-900 text-base break-words leading-snug">${escapeHTML(item.namaAlat)}</h3>
+                                    </div>
+                                    <p class="text-sm text-slate-700 font-medium mt-1.5 flex items-center gap-1.5 break-words">
+                                        <span class="text-slate-400 shrink-0">${SVG_ICONS.user('w-4 h-4')}</span>
+                                        <span>${escapeHTML(item.namaPeminjam)}</span>
+                                    </p>
+                                </div>
+                                <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border shrink-0 ${badgeClass}">
+                                    <span class="w-2 h-2 rounded-full ${dotClass}"></span>
+                                    <select onchange="changeStatus('${item.id}', this.value)" aria-label="Ubah status"
+                                        class="bg-transparent font-bold focus:outline-none cursor-pointer">
+                                        <option value="Dipinjam" class="text-slate-900 bg-white font-medium" ${item.status === 'Dipinjam' ? 'selected' : ''}>Dipinjam</option>
+                                        <option value="Dikembalikan" class="text-slate-900 bg-white font-medium" ${item.status === 'Dikembalikan' ? 'selected' : ''}>Dikembalikan</option>
+                                        <option value="Terlambat" class="text-slate-900 bg-white font-medium" ${item.status === 'Terlambat' ? 'selected' : ''}>Terlambat</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block mb-0.5">Tanggal Pinjam</span>
+                                    <span class="font-semibold text-slate-800 text-sm">${formatTanggalIndo(item.tanggalPinjam)}</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block mb-0.5">Waktu Harus Dikembalikan</span>
+                                    <span class="${dueTextClass} text-sm block break-words">${formatWaktuKembaliIndo(item.waktuKembali)}</span>
+                                    ${dueBadgeHtml}
+                                </div>
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-end gap-2 pt-0.5">
+                                ${quickReturnMobileBtn}
+                                <button type="button" onclick="startEdit('${item.id}')" title="Edit Data"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-brand-50 hover:text-brand-700 border border-slate-200 rounded-lg transition-colors">
+                                    ${SVG_ICONS.pencil('w-3.5 h-3.5 shrink-0')}
+                                    <span>Edit</span>
+                                </button>
+                                <button type="button" onclick="confirmDeleteItem('${item.id}')" title="Hapus Data"
+                                    class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition-colors">
+                                    ${SVG_ICONS.trash('w-3.5 h-3.5 shrink-0')}
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        // Export Data ke File CSV (termasuk kolom Waktu Harus Dikembalikan)
+        function exportToCSV() {
+            if (loanData.length === 0) {
+                showToast('Tidak ada data untuk diekspor.', 'error');
+                return;
+            }
+
+            const headers = ['No', 'Nama Alat', 'Nama Peminjam', 'Tanggal Peminjaman', 'Waktu Harus Dikembalikan', 'Status'];
+            const rows = loanData.map((item, idx) => [
+                idx + 1,
+                `"${item.namaAlat.replace(/"/g, '""')}"`,
+                `"${item.namaPeminjam.replace(/"/g, '""')}"`,
+                item.tanggalPinjam,
+                `"${formatWaktuKembaliIndo(item.waktuKembali)}"`,
+                item.status
+            ]);
+
+            const csvContent = [
+                headers.join(','),
+                ...rows.map(r => r.join(','))
+            ].join('\n');
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.setAttribute('href', url);
+            link.setAttribute('download', `Laporan_Peminjaman_Alat_${getTodayISO()}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('File CSV berhasil diunduh!', 'success');
+        }
+
+        // Kontrol Modal Konfirmasi
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            confirmCallback = onConfirm;
+
+            const modal = document.getElementById('confirm-modal');
+            const box = document.getElementById('confirm-modal-box');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                box.classList.remove('scale-95', 'opacity-0');
+                box.classList.add('scale-100', 'opacity-100');
+            }, 10);
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            const box = document.getElementById('confirm-modal-box');
+            box.classList.remove('scale-100', 'opacity-100');
+            box.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                confirmCallback = null;
+            }, 150);
+        }
+
+        // Sistem Notifikasi Toast
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let bgClass = 'bg-slate-900 text-white';
+            let iconSvg = SVG_ICONS.checkCircle('w-4 h-4 shrink-0');
+            if (type === 'success') {
+                bgClass = 'bg-emerald-600 text-white';
+                iconSvg = SVG_ICONS.checkCircle('w-4 h-4 shrink-0');
+            } else if (type === 'error') {
+                bgClass = 'bg-rose-600 text-white';
+                iconSvg = SVG_ICONS.alertCircle('w-4 h-4 shrink-0');
+            } else if (type === 'info') {
+                bgClass = 'bg-brand-700 text-white';
+                iconSvg = SVG_ICONS.info('w-4 h-4 shrink-0');
+            }
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-sm font-medium transform translate-y-4 opacity-0 transition-all duration-300 ${bgClass}`;
+            toast.innerHTML = `
+                ${iconSvg}
+                <span>${escapeHTML(message)}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Animasi masuk
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            // Hilang otomatis setelah 3 detik
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
